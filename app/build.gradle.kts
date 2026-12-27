@@ -201,7 +201,10 @@ dependencies {
 
     // Local
     implementation(project(":week-view-core"))
-    implementation(files("../../proton-libs/gopenpgp/gopenpgp.aar"))
+    implementation(files("libs/gopenpgp.aar"))
+
+
+
 
     // Hilt Android.
     implementation(libs.dagger.hilt.android)
