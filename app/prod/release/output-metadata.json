@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "me.proton.android.calendar.custom",
+  "variantName": "prodRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 332,
+      "versionName": "2.29.0",
+      "outputFile": "ProtonCalendar-2.29.0(332)-prod-release.apk"
+    }
+  ],
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/ProtonCalendar-2.29.0(332)-prod-release.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/ProtonCalendar-2.29.0(332)-prod-release.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 23
+}
