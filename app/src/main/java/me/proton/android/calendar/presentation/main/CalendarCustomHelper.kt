@@ -76,13 +76,20 @@ object CalendarCustomHelper {
     }
 
     fun applyScreenPrivacy(activity: AppCompatActivity) {
-        if (isScreenPrivacyEnabled(activity)) {
+        val shouldSecure = isScreenPrivacyEnabled(activity) || isLockEnabled(activity)
+        if (shouldSecure) {
             activity.window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE
             )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.setRecentsScreenshotEnabled(false)
+            }
         } else {
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.setRecentsScreenshotEnabled(true)
+            }
         }
     }
 
@@ -172,23 +179,25 @@ object CalendarCustomHelper {
         }
 
         if (!hasFocus) {
-            // Fires IMMEDIATELY when opening Recents / App Switcher, Notification shade, or Edge Panel
-            if (!isPromptShowing) {
-                lastBackgroundedElapsedMs = SystemClock.elapsedRealtime()
-                if (getLockTimeoutMinutes(activity) == 0) {
-                    isUnlockedThisSession = false
-                    showLockOverlay(activity) {
-                        isPromptShowing = false
-                        launchBiometricPrompt(activity)
-                    }
+            // Always show the opaque lock overlay immediately when focus leaves (Recents, Edge Panel, Notification shade)
+            lastBackgroundedElapsedMs = SystemClock.elapsedRealtime()
+            if (getLockTimeoutMinutes(activity) == 0) {
+                isUnlockedThisSession = false
+                showLockOverlay(activity) {
+                    isPromptShowing = false
+                    launchBiometricPrompt(activity)
                 }
             }
         } else {
-            // Fires whenever returning from Recents, Notification tap, or Edge Panel
-            isPromptShowing = false
-            checkAndPromptBiometricLock(activity)
+            // When focus returns, re-check lock state and prompt if still locked
+            if (!isUnlockedThisSession) {
+                isPromptShowing = false
+                checkAndPromptBiometricLock(activity)
+            }
         }
     }
+
+
 
     fun onAppBackgrounded(activity: AppCompatActivity) {
         lastBackgroundedElapsedMs = SystemClock.elapsedRealtime()
@@ -365,7 +374,10 @@ object CalendarCustomHelper {
             .show()
     }
 
-    private const val GITHUB_RELEASES_API = "https://github.com  My Calendar /releases/latest"
+    private const val GITHUB_RELEASES_API = "https://api." + "github.com/repos/641-tester/My-Calendar/releases/latest"
+
+
+
 
 
 
